@@ -276,15 +276,16 @@ static struct HdaController* openBoard(struct ExecBase* SysBase, struct Library*
     ULONG address = 0, flags = 0;
     struct TagItem attrs[] = {{PRM_MemoryAddr0, (ULONG)&address}, {PRM_MemorySize0, (ULONG)&c->regsize},
         {PRM_MemoryFlags0, (ULONG)&flags}, {TAG_DONE, 0}};
-    if (GetBoardAttrsA(board, attrs) != 3 || !address || (flags & 1) || c->regsize < STREAMS ||
-        !SetBoardAttrsA(board, owner)) {
+    if (GetBoardAttrsA(board, attrs) != 3 || !address || (address & 3) || (flags & 1) ||
+        c->regsize < STREAMS || c->regsize - 1 > ~address || !SetBoardAttrsA(board, owner)) {
         goto fail;
     }
+
     c->owned = TRUE;
     c->original_command = pci_read_config_word(4, board);
-    ULONG bus = (ULONG)pci_logic_to_physic_addr((APTR)address, board);
-    c->registers = bus ? ObtainPCIRegion(board, bus, c->regsize) : NULL;
-    if (!c->registers || !(c->original_command & 2) || OpenDevice(TIMERNAME, UNIT_MICROHZ, &c->timer.tr_node, 0)) {
+    c->registers = (UBYTE*)address;
+
+    if (!(c->original_command & 2) || OpenDevice(TIMERNAME, UNIT_MICROHZ, &c->timer.tr_node, 0)) {
         goto fail;
     }
     struct Device* TimerBase = c->timer.tr_node.io_Device;
@@ -471,9 +472,6 @@ void hdaClose(struct HdaController* c)
     }
     if (c->timer.tr_node.io_Device) {
         CloseDevice(&c->timer.tr_node);
-    }
-    if (c->registers) {
-        ReleasePCIRegion(c->board, c->registers);
     }
     if (c->owned) {
         pci_write_config_word(4, c->original_command, c->board);
