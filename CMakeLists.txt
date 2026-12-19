@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 cmake_minimum_required(VERSION 3.14.0)
-project(hdaudio.audio LANGUAGES C VERSION 4.0)
+project(hdaudio.audio LANGUAGES C VERSION 4.1)
 
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
@@ -57,7 +57,7 @@ target_include_directories(HdaPlaybackTest PRIVATE include/internal)
 target_compile_options(HdaPlaybackTest PRIVATE -m68020 -mcrt=clib2 -Os -Wall -Wextra -Werror)
 target_link_options(HdaPlaybackTest PRIVATE -m68020 -mcrt=clib2)
 
-add_executable(HdaTone EXCLUDE_FROM_ALL tests/hdmi_tone.c)
+add_executable(HdaTone tests/hdmi_tone.c)
 target_compile_options(HdaTone PRIVATE -m68020 -mcrt=clib2 -Os -Wall -Wextra -Werror)
 target_link_options(HdaTone PRIVATE -m68020 -mcrt=clib2)
 
@@ -71,4 +71,5 @@ add_aminet_readme_generator(hdaudio.audio "hdaudio.audio.readme")
 
 install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/hdaudio.audio" DESTINATION Devs/AHI)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/HDAUDIO" DESTINATION Devs/AudioModes)
-install(FILES LICENSE DESTINATION Developer/hdaudio.audio)
+install(TARGETS HdaTone RUNTIME DESTINATION HDAudio)
+install(FILES LICENSE README.md DESTINATION HDAudio)

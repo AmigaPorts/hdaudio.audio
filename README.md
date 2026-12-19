@@ -1,14 +1,14 @@
 # hdaudio.audio
 
 AHI playback driver for the GeForce GTX 960 HDMI audio controller on AmigaOS 3.x.
-It uses `pcie.library` and offers 48 kHz, 16-bit stereo PCM when the connected
+It uses `pcie.library` or `bcmpcie.library` and offers 48 kHz, 16-bit stereo PCM when the connected
 display advertises that format. The display driver must publish the monitor's
 audio capabilities to the HDMI codec.
 
 Install `hdaudio.audio` in `DEVS:AHI/` and `HDAUDIO` in `DEVS:AudioModes/`.
 The current mode uses an experimental AHI ID.
 
-Build the optional `HdaTone` target for a two-second stereo listening test.
+Run `HDAudio/HdaTone` for a two-second stereo listening test.
 It selects the HDMI mode directly and leaves the AHI preferences unchanged.
 
 ## Building
